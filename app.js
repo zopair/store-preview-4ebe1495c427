@@ -4,6 +4,9 @@ let PRODUCTS = [], cur = null, wallet = null, orderNo = null, email = "";
 const R = C.REFUND || {};
 const L = p => LANG === "ar" ? (p.name_ar || p.name) : p.name;
 const D = p => LANG === "ar" ? (p.desc_ar || p.desc) : p.desc;
+const ML = m => LANG === "ar" ? (m.label_ar || m.label) : m.label;
+const LINKS = () => (C.LINK_METHODS || []).filter(m => cur && ((m.urls && m.urls[cur.id]) || m.url));
+const linkUrl = m => (m.urls && m.urls[cur.id]) || m.url;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function render() {
   const t = T();
@@ -32,6 +35,8 @@ function step() {
       <input id="email" type="email" value="${esc(email)}" placeholder="${t.emailPh}" oninput="email=this.value">
       <p class="mut">${t.pay}</p>
       ${WALLETS.map((w, i) => `<button class="net" onclick="pick(${i})">${w.asset}<span>${w.network}</span></button>`).join("")}
+      ${LINKS().map((m, i) => `<button class="net" onclick="pickX('link',${i})">${esc(ML(m))}<span>${LANG==="ar"?"دفع إلكتروني":"Online"}</span></button>`).join("")}
+      ${(C.MANUAL_METHODS||[]).map((m, i) => `<button class="net" onclick="pickX('manual',${i})">${esc(ML(m))}<span>${LANG==="ar"?"يدوي":"Manual"}</span></button>`).join("")}
       <div class="row"><button class="sec" onclick="closeM()">${t.cancel}</button></div>`;
   } else if (stage === "addr") {
     const w = wallet, stable = w.asset !== "BTC";
@@ -42,6 +47,13 @@ function step() {
       <div class="warn">${t.warn(w.asset, w.network)}</div>
       <p class="mut">${t.txid}</p><input id="tx" placeholder="0x… / hash">
       <div class="row"><button class="cta" onclick="paid()">${t.paid}</button><button class="sec" onclick="stage='net';step()">${t.back}</button></div>`;
+  } else if (stage === "x") {
+    const m = extra, link = m.kind === "link";
+    box.innerHTML = `<h3>${esc(ML(m))}</h3><p class="mut">${t.order} <b>${orderNo}</b> · ${cur.price.toFixed(2)} ${C.CURRENCY}</p>
+      ${link ? `<p class="mut">${t.linkNote}</p><p><a class="cta" style="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:10px" href="${esc(linkUrl(m))}" target="_blank" rel="noopener noreferrer">${t.openLink}</a></p>`
+             : `<div class="addr"><code style="white-space:pre-wrap;text-align:start">${esc(LANG==="ar"?(m.instructions_ar||m.instructions||""):(m.instructions||""))}</code></div>`}
+      <div class="warn">${t.ref}</div>
+      <div class="row"><button class="cta" onclick="paid()">${t.paid}</button><button class="sec" onclick="stage='net';step()">${t.back}</button></div>`;
   } else {
     box.innerHTML = `<h3 class="ok">✔ ${t.done}</h3><p>${t.doneS}</p><p class="mut">${t.order} <b>${orderNo}</b></p><div class="row"><button class="cta" onclick="closeM()">${t.cancel}</button></div>`;
   }
@@ -50,6 +62,12 @@ function pick(i) {
   if (!/^\S+@\S+\.\S+$/.test(email.trim())) { alert(T().badEmail); return; }
   wallet = WALLETS[i]; orderNo = "ORD" + Date.now().toString(36).toUpperCase(); stage = "addr"; step();
 }
+let extra = null;
+function pickX(kind, i) {
+  if (!/^\S+@\S+\.\S+$/.test(email.trim())) { alert(T().badEmail); return; }
+  extra = Object.assign({ kind }, kind === "link" ? LINKS()[i] : C.MANUAL_METHODS[i]);
+  orderNo = "ORD" + Date.now().toString(36).toUpperCase(); stage = "x"; step();
+}
 function cp() { navigator.clipboard?.writeText(wallet.address); $("#cpb").textContent = T().copied; }
 function paid() { stage = "done"; step(); }
-fetch("products.json").then(r => r.json()).then(p => { PRODUCTS = p; applyLang(); render(); });
+fetch("products.json?v=3").then(r => r.json()).then(p => { PRODUCTS = p; applyLang(); render(); });
