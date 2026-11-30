@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order</title><link rel="stylesheet" href="style.css?v=5"></head><body>
+<div class="guar" id="guar"></div>
+<header><div class="bar"><div class="logo">◆ <span id="sn"></span></div><button class="lang" onclick="toggleLang()" id="lang"></button></div></header>
+<main style="max-width:560px"><h2 id="h"></h2><div class="panel" id="box"></div><p><a href="index.html" id="home" style="color:var(--gold)"></a></p></main>
+<script src="config.js?v=5"></script><script src="i18n.js?v=5"></script>
+<script>
+const C=STORE_CONFIG,R=C.REFUND||{},$=s=>document.querySelector(s),Q=new URLSearchParams(location.search);
+let O=null,ERR=false;
+const kv=(k,v)=>{const d=document.createElement("div");d.className="kv";const a=document.createElement("span"),b=document.createElement("span");a.textContent=k;if(v instanceof Node)b.append(v);else b.textContent=v;d.append(a,b);return d};
+function render(){const t=T();$("#sn").textContent=C.STORE_NAME;$("#lang").textContent=t.lang;
+ $("#guar").innerHTML=t.banner(100-R.DEDUCTION_PERCENT,R.WINDOW_DAYS);$("#h").textContent=t.oTitle;$("#home").textContent=t.home;
+ const box=$("#box");box.innerHTML="";
+ if(!O){const p=document.createElement("p");p.textContent=ERR?t.oNotFound:"…";box.append(p);return}
+ const bd=document.createElement("span");bd.className="badge "+O.status;bd.textContent=t.st[O.status]||O.status;
+ box.append(kv(t.order,O.id),kv(t.oProduct,LANG==="ar"&&O.product_ar?O.product_ar:O.product),kv(t.oAmount,O.amount+" "+O.currency),kv(t.oStatus,bd));
+ const note=document.createElement("p");note.className="mut";
+ if(O.status==="awaiting_payment"||O.status==="awaiting_claim")note.textContent=t.oWaitPay;
+ else if(O.status==="awaiting_confirmation")note.textContent=t.oWaitConf;
+ else if(O.status==="paid"&&!O.download)note.textContent=t.oNoDelivery;
+ if(note.textContent)box.append(note);
+ if(O.download){const a=document.createElement("a");a.className="cta";a.href=O.download;a.textContent=t.oDownload;box.append(a)}
+ if(O.refundable){const a=document.createElement("a");a.className="cta";a.style.background="#222a33";a.style.color="#eef0f3";a.href=`refund.html?id=${encodeURIComponent(O.id)}&t=${encodeURIComponent(Q.get("t")||"")}`;a.textContent=t.oRefundCta;box.append(a)}
+ const b=document.createElement("button");b.className="sec";b.style.marginTop="12px";b.textContent=t.oRefresh;b.onclick=load;box.append(b)}
+async function load(){try{const r=await fetch((C.API_BASE||"")+"/api/orders/"+encodeURIComponent(Q.get("id")||"")+"?t="+encodeURIComponent(Q.get("t")||""),{cache:"no-store"});if(!r.ok)throw 0;O=await r.json();ERR=false}catch{O=null;ERR=true}render()}
+applyLang();render();load();
+</script></body></html>

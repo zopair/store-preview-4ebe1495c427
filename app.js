@@ -1,6 +1,7 @@
 const C = window.STORE_CONFIG, $ = s => document.querySelector(s);
 const WALLETS = (C.WALLETS || []).filter(w => w.address);
-let PRODUCTS = [], cur = null, wallet = null, orderNo = null, email = "";
+const API = C.API_BASE || "";
+let PRODUCTS = [], cur = null, email = "", SRV = null, sel = "", ord = null, extra = null, wallet = null, stage = "pick", busy = false;
 const R = C.REFUND || {};
 const L = p => LANG === "ar" ? (p.name_ar || p.name) : p.name;
 const D = p => LANG === "ar" ? (p.desc_ar || p.desc) : p.desc;
@@ -8,6 +9,21 @@ const ML = m => LANG === "ar" ? (m.label_ar || m.label) : m.label;
 const LINKS = () => (C.LINK_METHODS || []).filter(m => cur && ((m.urls && m.urls[cur.id]) || m.url));
 const linkUrl = m => (m.urls && m.urls[cur.id]) || m.url;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const localNo = () => "ORD" + Date.now().toString(36).toUpperCase();
+
+// Payment methods shown in the dropdown. Server methods appear only when the store server reports its keys are set.
+function methods() {
+  const t = T(), out = [];
+  if (SRV) {
+    if (SRV.stripe) out.push({ key: "stripe", g: "o", label: t.mCard, auto: true });
+    if (SRV.paypal) out.push({ key: "paypal", g: "o", label: t.mPaypal, auto: true });
+    if (SRV.binance) out.push({ key: "binance", g: "o", label: t.mBinance, auto: true });
+  }
+  LINKS().forEach((m, i) => out.push({ key: "link:" + i, g: "o", label: ML(m), kind: "link", i }));
+  WALLETS.forEach((w, i) => out.push({ key: "wallet:" + i, g: "c", label: `${w.asset} · ${w.network}`, kind: "wallet", i }));
+  (C.MANUAL_METHODS || []).forEach((m, i) => out.push({ key: "manual:" + i, g: "m", label: ML(m), kind: "manual", i }));
+  return out;
+}
 function render() {
   const t = T();
   $("#sn").textContent = C.STORE_NAME; $("#lang").textContent = t.lang;
@@ -21,53 +37,78 @@ function render() {
   $("#grid").innerHTML = PRODUCTS.map(p => `<div class="card"><div class="thumb" style="background:${p.bg}">${p.image ? `<img src="${esc(p.image)}?v=1" alt="${esc(L(p))}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${p.icon}'))">` : p.icon}</div>
     <div class="cb"><b>${esc(L(p))}</b><p>${esc(D(p))}</p><div class="price">${p.price.toFixed(2)} <small>${C.CURRENCY}</small></div>
     <button class="cta" onclick="buy('${p.id}')">${t.buy}</button></div></div>`).join("");
-  $("#foot").innerHTML = `<a href="refund.html">${t.refundLink}</a>${C.SUPPORT_EMAIL ? ` · <a href="mailto:${esc(C.SUPPORT_EMAIL)}">${t.support}</a>` : ""}<br>${t.foot}`;
+  $("#foot").innerHTML = `<a href="refund.html">${t.refundLink}</a>${C.SUPPORT_EMAIL ? ` · <a href="mailto:${esc(C.SUPPORT_EMAIL)}">${t.support}</a>` : ""}<br>${SRV ? "" : t.foot}`;
   if ($("#modal").classList.contains("on")) step();
 }
-let stage = "net";
-function buy(id) { cur = PRODUCTS.find(p => p.id === id); wallet = null; stage = "net"; $("#modal").classList.add("on"); step(); }
+function buy(id) { cur = PRODUCTS.find(p => p.id === id); stage = "pick"; ord = null; $("#modal").classList.add("on"); step(); }
 function closeM() { $("#modal").classList.remove("on"); }
+const dots = n => `<div class="steps">${[1, 2, 3].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div>`;
 function step() {
   const t = T(), box = $("#box");
-  if (stage === "net") {
-    box.innerHTML = `<h3>${esc(L(cur))}</h3><div class="price">${cur.price.toFixed(2)} <small>${C.CURRENCY}</small></div>
-      <p class="mut" style="margin-top:14px">${t.email}</p>
-      <input id="email" type="email" value="${esc(email)}" placeholder="${t.emailPh}" oninput="email=this.value">
-      <p class="mut">${t.pay}</p>
-      ${WALLETS.map((w, i) => `<button class="net" onclick="pick(${i})">${w.asset}<span>${w.network}</span></button>`).join("")}
-      ${LINKS().map((m, i) => `<button class="net" onclick="pickX('link',${i})">${esc(ML(m))}<span>${LANG==="ar"?"دفع إلكتروني":"Online"}</span></button>`).join("")}
-      ${(C.MANUAL_METHODS||[]).map((m, i) => `<button class="net" onclick="pickX('manual',${i})">${esc(ML(m))}<span>${LANG==="ar"?"يدوي":"Manual"}</span></button>`).join("")}
-      <div class="row"><button class="sec" onclick="closeM()">${t.cancel}</button></div>`;
+  if (stage === "pick") {
+    const ms = methods(), grp = { o: t.gOnline, c: t.gCrypto, m: t.gOther };
+    box.innerHTML = `${dots(1)}<h3>${esc(L(cur))}</h3><div class="price">${cur.price.toFixed(2)} <small>${C.CURRENCY}</small></div>
+      <label class="lb" style="margin-top:14px">${t.email}</label>
+      <input id="email" type="email" value="${esc(email)}" placeholder="${t.emailPh}" oninput="email=this.value" autocomplete="email">
+      <label class="lb">${t.pmLabel}</label>
+      <select id="pm" onchange="sel=this.value"><option value="">${t.pmPh}</option>
+        ${["o", "c", "m"].map(g => ms.some(m => m.g === g) ? `<optgroup label="${grp[g]}">${ms.filter(m => m.g === g).map(m => `<option value="${m.key}" ${m.key === sel ? "selected" : ""}>${esc(m.label)}</option>`).join("")}</optgroup>` : "").join("")}
+      </select>
+      <p class="warn" id="perr" style="display:none"></p>
+      <div class="row"><button class="cta" style="flex:1" onclick="goPay()" ${busy ? "disabled" : ""}>${busy ? t.creating : t.cont}</button><button class="sec" onclick="closeM()">${t.cancel}</button></div>`;
   } else if (stage === "addr") {
     const w = wallet, stable = w.asset !== "BTC";
-    box.innerHTML = `<h3>${w.asset} · ${w.network}</h3><p class="mut">${t.order} <b>${orderNo}</b></p>
+    box.innerHTML = `${dots(2)}<h3>${w.asset} · ${w.network}</h3><p class="mut">${t.order} <b>${ord.id}</b></p>
       <p><b>${stable ? t.send(cur.price.toFixed(2) + " " + w.asset, w.network) : t.send("≈ " + cur.price.toFixed(2) + " USDT (BTC)", w.network)}</b></p>
       ${stable ? "" : `<div class="warn">${t.btc}</div>`}
       <p class="mut">${t.addr}</p><div class="addr"><code id="ad">${esc(w.address)}</code><button class="sec" onclick="cp()" id="cpb">${t.copy}</button></div>
       <div class="warn">${t.warn(w.asset, w.network)}</div>
       <p class="mut">${t.txid}</p><input id="tx" placeholder="0x… / hash">
-      <div class="row"><button class="cta" onclick="paid()">${t.paid}</button><button class="sec" onclick="stage='net';step()">${t.back}</button></div>`;
+      <div class="row"><button class="cta" onclick="paid()">${t.paid}</button><button class="sec" onclick="stage='pick';step()">${t.back}</button></div>`;
   } else if (stage === "x") {
     const m = extra, link = m.kind === "link";
-    box.innerHTML = `<h3>${esc(ML(m))}</h3><p class="mut">${t.order} <b>${orderNo}</b> · ${cur.price.toFixed(2)} ${C.CURRENCY}</p>
-      ${link ? `<p class="mut">${t.linkNote}</p><p><a class="cta" style="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:10px" href="${esc(linkUrl(m))}" target="_blank" rel="noopener noreferrer">${t.openLink}</a></p>`
-             : `<div class="addr"><code style="white-space:pre-wrap;text-align:start">${esc(LANG==="ar"?(m.instructions_ar||m.instructions||""):(m.instructions||""))}</code></div>`}
+    box.innerHTML = `${dots(2)}<h3>${esc(ML(m))}</h3><p class="mut">${t.order} <b>${ord.id}</b> · ${cur.price.toFixed(2)} ${C.CURRENCY}</p>
+      ${link ? `<p class="mut">${t.linkNote}</p><a class="cta" href="${esc(linkUrl(m))}" target="_blank" rel="noopener noreferrer">${t.openLink}</a>`
+             : `<div class="addr"><code style="white-space:pre-wrap;text-align:start">${esc(LANG === "ar" ? (m.instructions_ar || m.instructions || "") : (m.instructions || ""))}</code></div>`}
       <div class="warn">${t.ref}</div>
-      <div class="row"><button class="cta" onclick="paid()">${t.paid}</button><button class="sec" onclick="stage='net';step()">${t.back}</button></div>`;
+      <div class="row"><button class="cta" onclick="paid()">${t.paid}</button><button class="sec" onclick="stage='pick';step()">${t.back}</button></div>`;
   } else {
-    box.innerHTML = `<h3 class="ok">✔ ${t.done}</h3><p>${t.doneS}</p><p class="mut">${t.order} <b>${orderNo}</b></p><div class="row"><button class="cta" onclick="closeM()">${t.cancel}</button></div>`;
+    box.innerHTML = `${dots(3)}<h3 class="ok">✔ ${t.done}</h3><p>${SRV ? t.doneSrv : t.doneS}</p><p class="mut">${t.order} <b>${ord.id}</b></p>
+      <div class="row">${SRV && ord.token ? `<a class="cta" style="flex:1" href="order.html?id=${ord.id}&t=${ord.token}">${t.track}</a>` : ""}<button class="sec" onclick="closeM()">${t.cancel}</button></div>`;
   }
 }
-function pick(i) {
-  if (!/^\S+@\S+\.\S+$/.test(email.trim())) { alert(T().badEmail); return; }
-  wallet = WALLETS[i]; orderNo = "ORD" + Date.now().toString(36).toUpperCase(); stage = "addr"; step();
+async function api(path, body) {
+  const r = await fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "error"); return j;
 }
-let extra = null;
-function pickX(kind, i) {
-  if (!/^\S+@\S+\.\S+$/.test(email.trim())) { alert(T().badEmail); return; }
-  extra = Object.assign({ kind }, kind === "link" ? LINKS()[i] : C.MANUAL_METHODS[i]);
-  orderNo = "ORD" + Date.now().toString(36).toUpperCase(); stage = "x"; step();
+function perr(msg) { const e = $("#perr"); if (e) { e.style.display = ""; e.textContent = msg; } }
+async function goPay() {
+  const t = T();
+  if (!/^\S+@\S+\.\S+$/.test(email.trim())) { perr(t.badEmail); return; }
+  const m = methods().find(x => x.key === sel); if (!m) { perr(t.pickPm); return; }
+  if (SRV && m.auto) {
+    busy = true; step();
+    try { const o = await api("/api/orders", { productId: cur.id, email: email.trim(), method: m.key, lang: LANG }); location.href = o.redirectUrl; }
+    catch (e) { busy = false; step(); perr(t.err); }
+    return;
+  }
+  ord = { id: localNo() };
+  if (SRV) {
+    busy = true; step();
+    try {
+      const detail = m.kind === "wallet" ? { asset: WALLETS[m.i].asset, network: WALLETS[m.i].network } : { methodId: (m.kind === "link" ? LINKS()[m.i] : C.MANUAL_METHODS[m.i]).id };
+      const o = await api("/api/orders", { productId: cur.id, email: email.trim(), method: m.kind, lang: LANG, detail }); ord = { id: o.orderId, token: o.token };
+    } catch (e) { busy = false; step(); perr(t.err); return; }
+    busy = false;
+  }
+  if (m.kind === "wallet") { wallet = WALLETS[m.i]; stage = "addr"; }
+  else { extra = Object.assign({ kind: m.kind }, m.kind === "link" ? LINKS()[m.i] : C.MANUAL_METHODS[m.i]); stage = "x"; }
+  step();
 }
 function cp() { navigator.clipboard?.writeText(wallet.address); $("#cpb").textContent = T().copied; }
-function paid() { stage = "done"; step(); }
-fetch("products.json?v=4").then(r => r.json()).then(p => { PRODUCTS = p; applyLang(); render(); });
+async function paid() {
+  if (SRV && ord.token) { try { await api(`/api/orders/${ord.id}/claim`, { token: ord.token, txid: $("#tx")?.value || "" }); } catch (e) { alert(T().err); return; } }
+  stage = "done"; step();
+}
+async function detect() { try { const r = await fetch(API + "/api/methods", { cache: "no-store" }); if (r.ok && (r.headers.get("content-type") || "").includes("json")) SRV = await r.json(); } catch {} }
+Promise.all([fetch("products.json?v=5").then(r => r.json()), detect()]).then(([p]) => { PRODUCTS = p; applyLang(); render(); });

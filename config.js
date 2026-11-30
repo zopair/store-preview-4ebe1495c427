@@ -2,6 +2,7 @@
 window.STORE_CONFIG = {
   STORE_NAME: "Crypto Store",
   CURRENCY: "USDT",
+  API_BASE: "",                 // empty = same server (recommended). Set only if the API runs on another address
   DEFAULT_LANG: "en",           // "en" or "ar"
   SUPPORT_EMAIL: "",            // shown in the footer when set
   // Refund guarantee shown at the top of the page and on the refund page.

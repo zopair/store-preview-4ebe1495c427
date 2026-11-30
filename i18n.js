@@ -32,6 +32,32 @@ const I18N = {
   rOk:(a)=>`تم استلام الطلب. مبلغ الاسترجاع: ما يعادل ${a} USDT. سيرسله المتجر إلى محفظتك بعد مراجعة طلبك.`,rFill:"املأ كل الحقول.",
   home:"العودة للمتجر",foot:"متجر تجريبي. يتم تأكيد المدفوعات يدوياً إلى حين ربط بوابة دفع.",refundLink:"سياسة الاسترجاع وطلبه",support:"الدعم"}
 };
+Object.assign(I18N.en,{
+ pmLabel:"Payment method",pmPh:"Choose a payment method…",gOnline:"Card and online",gCrypto:"Crypto wallet",gOther:"Bank transfer and cash apps",
+ mCard:"Credit / debit card",mPaypal:"PayPal",mBinance:"Binance Pay",cont:"Continue",pickPm:"Choose a payment method.",creating:"Please wait…",err:"Something went wrong. Try again.",
+ track:"Track your order",doneSrv:"We got your payment notice. The store will confirm it and your download link will appear on your order page and in your email.",
+ oTitle:"Your order",oProduct:"Product",oAmount:"Amount",oMethod:"Payment method",oStatus:"Status",oDownload:"Download your product",oRefundCta:"Request a refund",
+ oWaitPay:"Waiting for your payment.",oWaitConf:"Payment notice received. The store is confirming it.",oNoDelivery:"Payment confirmed. The store will send your product by email.",oNotFound:"Order not found. Open the link from your email or the store.",oRefresh:"Refresh",
+ st:{awaiting_payment:"Waiting for payment",awaiting_claim:"Waiting for payment",awaiting_confirmation:"Being confirmed",paid:"Paid",refund_requested:"Refund requested",refunded:"Refunded",canceled:"Canceled"},
+ rReason:"Reason",rReasons:["Not what I expected","I no longer need it","Technical problem","Bought by mistake","Other"],rMethod:"How do you want your refund?",
+ rmOrig:"Back to my original payment method (card, PayPal, Binance Pay)",rmWallet:"To my crypto wallet",rmOther:"Bank transfer or other (describe below)",
+ rDetails:"Wallet address and network, or your account details",rNote:"Extra details (optional)",rSel:"Choose…",
+ rSent:"Request sent",rSentS:(a,c,p)=>`Refund amount after the ${p}% deduction: ${a} ${c}. The store reviews it and sends the refund.`,rDemo:"Demo mode: no store server is connected, so nothing was sent.",
+ rNotFound:"Order not found. Check the order number and email.",rClosed:"This order can no longer be refunded.",rNeedOrder:"Enter your order number and email (or open this page from your order).",rEst:"Estimated refund",
+ policyT:"Refund policy",policy:(b,d,p)=>`Request within ${d} days of payment. ${p}% is deducted and you receive ${b}%. Card, PayPal and Binance Pay refunds go back to the original payment. Crypto and transfer refunds are sent by the store to the details you give.`});
+Object.assign(I18N.ar,{
+ pmLabel:"طريقة الدفع",pmPh:"اختر طريقة الدفع…",gOnline:"بطاقات ودفع إلكتروني",gCrypto:"محفظة عملات رقمية",gOther:"تحويل بنكي وتطبيقات كاش",
+ mCard:"بطاقة ائتمان / خصم",mPaypal:"PayPal",mBinance:"Binance Pay",cont:"متابعة",pickPm:"اختر طريقة الدفع.",creating:"لحظة من فضلك…",err:"حدث خطأ. حاول مرة أخرى.",
+ track:"تابع طلبك",doneSrv:"وصلنا إشعار الدفع. سيؤكده المتجر وسيظهر رابط التحميل في صفحة طلبك وفي بريدك.",
+ oTitle:"طلبك",oProduct:"المنتج",oAmount:"المبلغ",oMethod:"طريقة الدفع",oStatus:"الحالة",oDownload:"حمّل منتجك",oRefundCta:"اطلب استرجاعاً",
+ oWaitPay:"بانتظار دفعتك.",oWaitConf:"وصل إشعار الدفع. المتجر يؤكده الآن.",oNoDelivery:"تم تأكيد الدفع. سيرسل لك المتجر المنتج بالبريد.",oNotFound:"الطلب غير موجود. افتح الرابط من بريدك أو من المتجر.",oRefresh:"تحديث",
+ st:{awaiting_payment:"بانتظار الدفع",awaiting_claim:"بانتظار الدفع",awaiting_confirmation:"قيد التأكيد",paid:"مدفوع",refund_requested:"طُلب استرجاع",refunded:"تم الاسترجاع",canceled:"ملغي"},
+ rReason:"السبب",rReasons:["ليس كما توقعت","لم أعد بحاجة إليه","مشكلة تقنية","اشتريته بالخطأ","سبب آخر"],rMethod:"كيف تريد استلام المبلغ؟",
+ rmOrig:"إلى وسيلة الدفع الأصلية (بطاقة أو PayPal أو Binance Pay)",rmWallet:"إلى محفظتي الرقمية",rmOther:"تحويل بنكي أو غيره (اشرح بالأسفل)",
+ rDetails:"عنوان المحفظة والشبكة، أو بيانات حسابك",rNote:"تفاصيل إضافية (اختياري)",rSel:"اختر…",
+ rSent:"تم إرسال الطلب",rSentS:(a,c,p)=>`مبلغ الاسترجاع بعد خصم ${p}%: ${a} ${c}. يراجعه المتجر ثم يرسل المبلغ.`,rDemo:"وضع تجريبي: لا يوجد خادم متجر متصل، لذلك لم يُرسل شيء.",
+ rNotFound:"الطلب غير موجود. تحقق من رقم الطلب والبريد.",rClosed:"لا يمكن استرجاع هذا الطلب بعد الآن.",rNeedOrder:"أدخل رقم الطلب والبريد (أو افتح الصفحة من طلبك).",rEst:"الاسترجاع المتوقع",
+ policyT:"سياسة الاسترجاع",policy:(b,d,p)=>`اطلب خلال ${d} أيام من الدفع. يُخصم ${p}% وتستلم ${b}%. استرجاع البطاقة وPayPal وBinance Pay يعود لوسيلة الدفع الأصلية. استرجاع العملات الرقمية والتحويل يرسله المتجر إلى البيانات التي تكتبها.`});
 let LANG = localStorage.getItem("lang") || (window.STORE_CONFIG||{}).DEFAULT_LANG || "en";
 const T = () => I18N[LANG];
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=T().dir}

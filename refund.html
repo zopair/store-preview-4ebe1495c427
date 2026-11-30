@@ -1,24 +1,53 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Refund</title><link rel="stylesheet" href="style.css?v=4"></head><body>
+<title>Refund</title><link rel="stylesheet" href="style.css?v=5"></head><body>
 <div class="guar" id="guar"></div>
 <header><div class="bar"><div class="logo">◆ <span id="sn"></span></div><button class="lang" onclick="toggleLang()" id="lang"></button></div></header>
-<main style="max-width:520px"><h2 id="h"></h2><p class="mut" id="p"></p>
-<label class="mut" id="l1"></label><input id="order">
-<label class="mut" id="l2"></label><input id="email" type="email">
-<label class="mut" id="l3"></label><input id="paid" type="number" step="0.01" min="0">
-<label class="mut" id="l4"></label><input id="wal" dir="ltr">
-<button class="cta" id="btn" onclick="send()"></button><p id="out" class="ok"></p><p><a href="index.html" id="home" style="color:var(--gold)"></a></p></main>
-<script src="config.js?v=4"></script><script src="i18n.js?v=4"></script>
+<main style="max-width:560px">
+<h2 id="h"></h2>
+<div class="panel"><b id="pt"></b><p class="mut" id="p" style="margin:6px 0 0"></p></div>
+<div class="panel" id="form">
+<div id="ordBox"><label class="lb" id="l1"></label><input id="order" dir="ltr" autocomplete="off">
+<label class="lb" id="l2"></label><input id="email" type="email" autocomplete="email"></div>
+<label class="lb" id="l3"></label><select id="reason"></select>
+<label class="lb" id="l4"></label><select id="rm" onchange="syncM()"></select>
+<div id="detBox"><label class="lb" id="l5"></label><textarea id="det" rows="2" dir="auto"></textarea></div>
+<label class="lb" id="l6"></label><textarea id="note" rows="2" dir="auto"></textarea>
+<button class="cta" style="width:100%" id="btn" onclick="send()"></button>
+<p id="out" class="ok"></p></div>
+<p><a href="index.html" id="home" style="color:var(--gold)"></a></p></main>
+<script src="config.js?v=5"></script><script src="i18n.js?v=5"></script>
 <script>
-const C=STORE_CONFIG,R=C.REFUND||{},$=s=>document.querySelector(s);
+const C=STORE_CONFIG,R=C.REFUND||{},$=s=>document.querySelector(s),Q=new URLSearchParams(location.search);
+let SRV=false;const TOKEN=Q.get("t")||"";
+function opts(list,ph){return `<option value="">${ph}</option>`+list.map((x,i)=>`<option value="${i}">${x}</option>`).join("")}
 function render(){const t=T();$("#sn").textContent=C.STORE_NAME;$("#lang").textContent=t.lang;
  $("#guar").innerHTML=t.banner(100-R.DEDUCTION_PERCENT,R.WINDOW_DAYS);$("#h").textContent=t.refundT;
- $("#p").textContent=R.ENABLED?t.refundP(100-R.DEDUCTION_PERCENT,R.WINDOW_DAYS,R.DEDUCTION_PERCENT):"";
- $("#l1").textContent=t.rOrder;$("#l2").textContent=t.rEmail;$("#l3").textContent=t.rPaid;$("#l4").textContent=t.rWallet;
- $("#btn").textContent=t.rBtn;$("#home").textContent=t.home;$("#out").textContent=""}
-function send(){const t=T(),o=$("#order").value.trim(),e=$("#email").value.trim(),p=parseFloat($("#paid").value),w=$("#wal").value.trim();
- if(!R.ENABLED||!o||!/^\S+@\S+\.\S+$/.test(e)||!(p>0)||!w){$("#out").style.color="#ffd0a8";$("#out").textContent=t.rFill;return}
- $("#out").style.color="";$("#out").textContent=t.rOk((p*(100-R.DEDUCTION_PERCENT)/100).toFixed(2))}
+ $("#pt").textContent=t.policyT;$("#p").textContent=t.policy(100-R.DEDUCTION_PERCENT,R.WINDOW_DAYS,R.DEDUCTION_PERCENT);
+ $("#l1").textContent=t.rOrder;$("#l2").textContent=t.rEmail;$("#l3").textContent=t.rReason;$("#l4").textContent=t.rMethod;$("#l5").textContent=t.rDetails;$("#l6").textContent=t.rNote;
+ const rv=$("#reason").value,mv=$("#rm").value;
+ $("#reason").innerHTML=opts(t.rReasons,t.rSel);$("#reason").value=rv;
+ $("#rm").innerHTML=opts([t.rmOrig,t.rmWallet,t.rmOther],t.rSel);$("#rm").value=mv;
+ $("#btn").textContent=t.rBtn;$("#home").textContent=t.home;$("#out").textContent="";
+ if(Q.get("id")){$("#order").value=Q.get("id")}
+ if(Q.get("id")&&TOKEN)$("#ordBox").style.display="none";
+ syncM()}
+function syncM(){$("#detBox").style.display=($("#rm").value==="1"||$("#rm").value==="2")?"":"none"}
+async function send(){const t=T(),o=$("#order").value.trim(),e=$("#email").value.trim(),out=$("#out");out.style.color="#ffd0a8";
+ const hasTok=Q.get("id")&&TOKEN;
+ if(!o||(!hasTok&&!/^\S+@\S+\.\S+$/.test(e))){out.textContent=t.rNeedOrder;return}
+ if(!$("#reason").value||!$("#rm").value){out.textContent=t.rFill;return}
+ const rm=$("#rm").value,det=$("#det").value.trim();
+ if((rm==="1"||rm==="2")&&!det){out.textContent=t.rFill;return}
+ const reason=I18N.en.rReasons[+$("#reason").value],method=["original method","crypto wallet","bank transfer / other"][+rm];
+ if(!SRV){out.style.color="";out.textContent=t.rDemo;return}
+ try{const r=await fetch((C.API_BASE||"")+"/api/orders/"+encodeURIComponent(o)+"/refund-request",{method:"POST",headers:{"content-type":"application/json"},
+   body:JSON.stringify({token:hasTok?TOKEN:undefined,email:hasTok?undefined:e,wallet:det,note:`Reason: ${reason}. Refund to: ${method}. ${$("#note").value.trim()}`})});
+  const j=await r.json();
+  if(!r.ok){out.textContent=r.status===404?t.rNotFound:(j.error||t.err);return}
+  out.style.color="";out.innerHTML="";const b=document.createElement("b");b.textContent="✔ "+t.rSent;out.append(b,document.createElement("br"),
+   document.createTextNode(t.rSentS((j.amount*(100-R.DEDUCTION_PERCENT)/100).toFixed(2),j.currency,R.DEDUCTION_PERCENT)));
+ }catch{out.textContent=t.err}}
+(async()=>{try{const r=await fetch((C.API_BASE||"")+"/api/methods",{cache:"no-store"});SRV=r.ok&&(r.headers.get("content-type")||"").includes("json")}catch{}})();
 applyLang();render();
 </script></body></html>
