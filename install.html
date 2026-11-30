@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install the app</title><link rel="stylesheet" href="style.css?v=5">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0e11"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Store">
+<style>
+.ins{max-width:480px;margin:0 auto;padding:24px 16px 48px;text-align:center}
+.ins img.ic{width:104px;height:104px;border-radius:24px;box-shadow:0 8px 30px #0008}
+.ins h1{font-size:26px;margin:14px 0 4px}.ins p{color:var(--mut,#8b95a3);margin:6px 0 16px}
+.ins .big{width:100%;font-size:19px;padding:16px;border-radius:14px}
+.ins .box{background:var(--card,#161b21);border:1px solid var(--line,#27303a);border-radius:16px;padding:16px;margin:16px 0;text-align:start}
+.ins ol{margin:8px 0 0;padding-inline-start:0;list-style:none;counter-reset:s}
+.ins li{counter-increment:s;display:flex;gap:12px;align-items:center;margin:14px 0}
+.ins li:before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:#f0b90b;color:#111;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ins li svg{flex:none}.hide{display:none!important}.ins small{color:var(--mut,#8b95a3)}
+.ok{color:#2ebd85;font-weight:700}
+</style></head><body>
+<header><div class="bar"><div class="logo">◆ <span id="sn"></span></div><button class="lang" onclick="tl()" id="lang"></button></div></header>
+<div class="ins">
+<img class="ic" src="icons/icon-192.png" alt="">
+<h1 id="h"></h1><p id="sub"></p>
+<div id="inApp" class="box hide"></div>
+<div id="done" class="hide"><p class="ok" id="doneT"></p><a class="cta big" id="open" href="index.html" style="display:block"></a></div>
+<div id="and" class="hide"><button class="cta big" id="inst"></button><p><small id="andN"></small></p></div>
+<div id="ios" class="hide box"><b id="iosT"></b>
+<ol>
+<li><svg width="46" height="46" viewBox="0 0 46 46"><rect x="1" y="1" width="44" height="44" rx="10" fill="#1d2630" stroke="#3a4656"/><path d="M23 29V10M16 17l7-7 7 7M14 24v11h18V24" fill="none" stroke="#4da3ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="i1"></span></li>
+<li><svg width="46" height="46" viewBox="0 0 46 46"><rect x="1" y="1" width="44" height="44" rx="10" fill="#1d2630" stroke="#3a4656"/><rect x="11" y="11" width="24" height="24" rx="6" fill="none" stroke="#eee" stroke-width="3"/><path d="M23 17v12M17 23h12" stroke="#eee" stroke-width="3" stroke-linecap="round"/></svg><span id="i2"></span></li>
+<li><img src="icons/icon-192.png" width="46" height="46" style="border-radius:11px" alt=""><span id="i3"></span></li>
+</ol></div>
+<div id="gen" class="hide box"><b id="genT"></b><p id="genN" style="margin-bottom:0"></p></div>
+<p><a href="index.html" id="skip" style="color:var(--gold,#f0b90b)"></a></p>
+</div>
+<script src="config.js?v=5"></script>
+<script>
+const S={en:{lang:"العربية",h:"Install the store app",sub:"One tap. It opens full screen like any app.",inst:"Install the app",andN:"If nothing happens, open the browser menu (⋮) and tap “Install app”.",iosT:"On iPhone, 3 quick steps in Safari:",i1:"Tap the Share button at the bottom of Safari.",i2:"Scroll down and tap “Add to Home Screen”.",i3:"Tap “Add”. The app icon appears on your home screen.",genT:"How to install",genN:"Open this page in Chrome (Android) or Safari (iPhone), then follow the steps.",inApp:"You opened this inside another app. Tap the menu (⋮ or Share) and choose “Open in browser”, then install.",done:"The app is installed.",open:"Open the store",skip:"Continue in the browser instead"},
+ar:{lang:"English",h:"ثبّت تطبيق المتجر",sub:"ضغطة واحدة. يفتح بكامل الشاشة زي أي تطبيق.",inst:"تثبيت التطبيق",andN:"لو مفيش حاجة حصلت، افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق».",iosT:"على الآيفون، 3 خطوات سريعة في Safari:",i1:"اضغط زر المشاركة (Share) أسفل Safari.",i2:"مرّر لتحت واضغط «إضافة إلى الشاشة الرئيسية» (Add to Home Screen).",i3:"اضغط «إضافة». تظهر أيقونة التطبيق على الشاشة الرئيسية.",genT:"طريقة التثبيت",genN:"افتح الصفحة في Chrome (أندرويد) أو Safari (آيفون) ثم اتبع الخطوات.",inApp:"فتحت الصفحة داخل تطبيق آخر. اضغط القائمة (⋮ أو Share) واختر «فتح في المتصفح» ثم ثبّت.",done:"التطبيق مثبّت.",open:"افتح المتجر",skip:"أكمل في المتصفح بدل التثبيت"}};
+let lg=localStorage.getItem("lang")||((navigator.language||"").startsWith("ar")?"ar":"en"); let dp=null;
+const $=s=>document.getElementById(s), ua=navigator.userAgent, isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), isAnd=/Android/.test(ua);
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const inApp=/FBAN|FBAV|Instagram|Line\/|; wv\)|WhatsApp|Snapchat|Telegram/i.test(ua)||(isIOS&&!/Safari/.test(ua));
+function draw(){const t=S[lg];document.documentElement.lang=lg;document.documentElement.dir=lg==="ar"?"rtl":"ltr";$("sn").textContent=(window.STORE_CONFIG||{}).STORE_NAME||"Store";$("lang").textContent=t.lang;
+ ["h","sub","andN","iosT","i1","i2","i3","genT","genN","skip","doneT","open"].forEach(k=>{const e=$(k);if(e)e.textContent=t[k==="doneT"?"done":k]});$("inst").textContent=t.inst;$("inApp").textContent=t.inApp;
+ $("done").classList.toggle("hide",!standalone);
+ $("inApp").classList.toggle("hide",standalone||!inApp);
+ $("ios").classList.toggle("hide",standalone||!isIOS);
+ $("and").classList.toggle("hide",standalone||isIOS||!isAnd);
+ $("gen").classList.toggle("hide",standalone||isIOS||isAnd)}
+function tl(){lg=lg==="ar"?"en":"ar";localStorage.setItem("lang",lg);draw()}
+addEventListener("beforeinstallprompt",e=>{if(isIOS)return;e.preventDefault();dp=e;$("and").classList.toggle("hide",standalone);$("gen").classList.add("hide")});
+$("inst").onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null}else alert(S[lg].andN)};
+addEventListener("appinstalled",()=>{$("done").classList.remove("hide");$("and").classList.add("hide")});
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+draw();
+</script></body></html>
