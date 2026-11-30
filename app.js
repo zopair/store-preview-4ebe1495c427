@@ -18,7 +18,7 @@ function render() {
   $("#trust").innerHTML = [["⚡", t.t1, t.t1s], ["🔗", t.t2, t.t2s], ["🛡️", t.t3, refundSub], ["🔒", t.t4, t.t4s]]
     .map(x => `<div><span style="font-size:22px">${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join("");
   $("#prodsT").textContent = t.prods;
-  $("#grid").innerHTML = PRODUCTS.map(p => `<div class="card"><div class="thumb" style="background:${p.bg}">${p.icon}</div>
+  $("#grid").innerHTML = PRODUCTS.map(p => `<div class="card"><div class="thumb" style="background:${p.bg}">${p.image ? `<img src="${esc(p.image)}?v=1" alt="${esc(L(p))}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${p.icon}'))">` : p.icon}</div>
     <div class="cb"><b>${esc(L(p))}</b><p>${esc(D(p))}</p><div class="price">${p.price.toFixed(2)} <small>${C.CURRENCY}</small></div>
     <button class="cta" onclick="buy('${p.id}')">${t.buy}</button></div></div>`).join("");
   $("#foot").innerHTML = `<a href="refund.html">${t.refundLink}</a>${C.SUPPORT_EMAIL ? ` · <a href="mailto:${esc(C.SUPPORT_EMAIL)}">${t.support}</a>` : ""}<br>${t.foot}`;
@@ -70,4 +70,4 @@ function pickX(kind, i) {
 }
 function cp() { navigator.clipboard?.writeText(wallet.address); $("#cpb").textContent = T().copied; }
 function paid() { stage = "done"; step(); }
-fetch("products.json?v=3").then(r => r.json()).then(p => { PRODUCTS = p; applyLang(); render(); });
+fetch("products.json?v=4").then(r => r.json()).then(p => { PRODUCTS = p; applyLang(); render(); });

@@ -20,7 +20,7 @@ h2{font-size:24px;margin:0 0 18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
 .card:hover{transform:translateY(-3px);border-color:#4a3d12}
-.thumb{height:130px;display:flex;align-items:center;justify-content:center;font-size:52px}
+.thumb{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden;border-bottom:1px solid #27303a}.thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .cb{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}.cb b{font-size:17px}.cb p{color:var(--mut);font-size:14px;margin:0;flex:1}
 .price{font-size:22px;font-weight:800;color:var(--gold)}.price small{font-size:13px;color:var(--mut);font-weight:500}
 button.cta{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#111;border:0;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer;font-size:15px}

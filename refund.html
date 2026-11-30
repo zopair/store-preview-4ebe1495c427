@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Refund</title><link rel="stylesheet" href="style.css?v=3"></head><body>
+<title>Refund</title><link rel="stylesheet" href="style.css?v=4"></head><body>
 <div class="guar" id="guar"></div>
 <header><div class="bar"><div class="logo">◆ <span id="sn"></span></div><button class="lang" onclick="toggleLang()" id="lang"></button></div></header>
 <main style="max-width:520px"><h2 id="h"></h2><p class="mut" id="p"></p>
@@ -9,7 +9,7 @@
 <label class="mut" id="l3"></label><input id="paid" type="number" step="0.01" min="0">
 <label class="mut" id="l4"></label><input id="wal" dir="ltr">
 <button class="cta" id="btn" onclick="send()"></button><p id="out" class="ok"></p><p><a href="index.html" id="home" style="color:var(--gold)"></a></p></main>
-<script src="config.js?v=3"></script><script src="i18n.js?v=3"></script>
+<script src="config.js?v=4"></script><script src="i18n.js?v=4"></script>
 <script>
 const C=STORE_CONFIG,R=C.REFUND||{},$=s=>document.querySelector(s);
 function render(){const t=T();$("#sn").textContent=C.STORE_NAME;$("#lang").textContent=t.lang;
