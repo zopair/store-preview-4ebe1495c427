@@ -11,6 +11,13 @@ const linkUrl = m => (m.urls && m.urls[cur.id]) || m.url;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const localNo = () => "ORD" + Date.now().toString(36).toUpperCase();
 
+// DEMO MODE (no server): every method is listed, provider methods are simulated, nothing is sent anywhere.
+const DT = {
+  en: { tag: "ready, activates when keys are linked", banner: "DEMO MODE: simulated. No real payment, no real provider call.", sim: "Simulated checkout", simNote: "On the live store this button sends the buyer to the provider's secure payment page. Here it is only a simulation.", simBtn: "Simulate successful payment", doneDemo: "Demo only: no payment was made. On the live store the order is confirmed automatically and the download link is delivered.", instr: "Demo: the owner's account details appear here, and the order is confirmed by the owner in the admin page.", prov: { stripe: "Stripe", paypal: "PayPal", binance: "Binance Pay" } },
+  ar: { tag: "جاهز، يعمل عند ربط المفاتيح", banner: "وضع تجريبي: محاكاة فقط. لا دفع حقيقي ولا اتصال بأي مزود.", sim: "دفع تجريبي (محاكاة)", simNote: "في المتجر الفعلي هذا الزر ينقل المشتري إلى صفحة الدفع الآمنة لدى المزود. هنا مجرد محاكاة.", simBtn: "محاكاة دفع ناجح", doneDemo: "تجربة فقط: لم يتم أي دفع. في المتجر الفعلي يتأكد الطلب تلقائياً ويصل رابط التحميل.", instr: "تجريبي: تظهر هنا بيانات حساب صاحب المتجر، ويؤكد الطلب من لوحة الأدمن.", prov: { stripe: "Stripe", paypal: "PayPal", binance: "Binance Pay" } }
+};
+const DM = [["stripe","o","mCard"],["paypal","o","mPaypal"],["binance","o","mBinance"]];
+const DEMO_MANUAL = [["Payment link (card checkout page)","رابط دفع (صفحة بطاقة)","o"],["Bank transfer","تحويل بنكي","m"],["Wise / Payoneer","Wise / Payoneer","m"],["Cash App / Zelle / Venmo","Cash App / Zelle / Venmo","m"],["InstaPay / mobile wallets","إنستاباي / محافظ الموبايل","m"]];
 // Payment methods shown in the dropdown. Server methods appear only when the store server reports its keys are set.
 function methods() {
   const t = T(), out = [];
@@ -19,9 +26,11 @@ function methods() {
     if (SRV.paypal) out.push({ key: "paypal", g: "o", label: t.mPaypal, auto: true });
     if (SRV.binance) out.push({ key: "binance", g: "o", label: t.mBinance, auto: true });
   }
+  if (!SRV) { const d = DT[LANG]; DM.forEach(x => out.push({ key: x[0], g: x[1], label: t[x[2]] + " · " + d.tag, demo: true })); }
   LINKS().forEach((m, i) => out.push({ key: "link:" + i, g: "o", label: ML(m), kind: "link", i }));
   WALLETS.forEach((w, i) => out.push({ key: "wallet:" + i, g: "c", label: `${w.asset} · ${w.network}`, kind: "wallet", i }));
   (C.MANUAL_METHODS || []).forEach((m, i) => out.push({ key: "manual:" + i, g: "m", label: ML(m), kind: "manual", i }));
+  if (!SRV && !(C.MANUAL_METHODS || []).length && !LINKS().length) DEMO_MANUAL.forEach((x, i) => out.push({ key: "dm:" + i, g: x[2], label: (LANG === "ar" ? x[1] : x[0]) + " · " + DT[LANG].tag, demo: true, kind: "manual", dm: i }));
   return out;
 }
 function render() {
@@ -47,7 +56,7 @@ function step() {
   const t = T(), box = $("#box");
   if (stage === "pick") {
     const ms = methods(), grp = { o: t.gOnline, c: t.gCrypto, m: t.gOther };
-    box.innerHTML = `${dots(1)}<h3>${esc(L(cur))}</h3><div class="price">${cur.price.toFixed(2)} <small>${C.CURRENCY}</small></div>
+    box.innerHTML = `${SRV ? "" : `<div class="warn">${DT[LANG].banner}</div>`}${dots(1)}<h3>${esc(L(cur))}</h3><div class="price">${cur.price.toFixed(2)} <small>${C.CURRENCY}</small></div>
       <label class="lb" style="margin-top:14px">${t.email}</label>
       <input id="email" type="email" value="${esc(email)}" placeholder="${t.emailPh}" oninput="email=this.value" autocomplete="email">
       <label class="lb">${t.pmLabel}</label>
@@ -65,15 +74,19 @@ function step() {
       <div class="warn">${t.warn(w.asset, w.network)}</div>
       <p class="mut">${t.txid}</p><input id="tx" placeholder="0x… / hash">
       <div class="row"><button class="cta" onclick="paid()">${t.paid}</button><button class="sec" onclick="stage='pick';step()">${t.back}</button></div>`;
+  } else if (stage === "demo") {
+    const d = DT[LANG];
+    box.innerHTML = `<div class="warn">${d.banner}</div>${dots(2)}<h3>${esc(ML(extra))}</h3><p class="mut">${t.order} <b>${ord.id}</b> · ${cur.price.toFixed(2)} ${C.CURRENCY}</p><div class="panel"><b>${d.sim}</b><p class="mut">${d.simNote}</p></div>
+      <div class="row"><button class="cta" onclick="paid()">${d.simBtn}</button><button class="sec" onclick="stage='pick';step()">${t.back}</button></div>`;
   } else if (stage === "x") {
     const m = extra, link = m.kind === "link";
     box.innerHTML = `${dots(2)}<h3>${esc(ML(m))}</h3><p class="mut">${t.order} <b>${ord.id}</b> · ${cur.price.toFixed(2)} ${C.CURRENCY}</p>
       ${link ? `<p class="mut">${t.linkNote}</p><a class="cta" href="${esc(linkUrl(m))}" target="_blank" rel="noopener noreferrer">${t.openLink}</a>`
-             : `<div class="addr"><code style="white-space:pre-wrap;text-align:start">${esc(LANG === "ar" ? (m.instructions_ar || m.instructions || "") : (m.instructions || ""))}</code></div>`}
+             : `<div class="addr"><code style="white-space:pre-wrap;text-align:start">${esc(m.demo ? DT[LANG].instr : LANG === "ar" ? (m.instructions_ar || m.instructions || "") : (m.instructions || ""))}</code></div>`}
       <div class="warn">${t.ref}</div>
       <div class="row"><button class="cta" onclick="paid()">${t.paid}</button><button class="sec" onclick="stage='pick';step()">${t.back}</button></div>`;
   } else {
-    box.innerHTML = `${dots(3)}<h3 class="ok">✔ ${t.done}</h3><p>${SRV ? t.doneSrv : t.doneS}</p><p class="mut">${t.order} <b>${ord.id}</b></p>
+    box.innerHTML = `${dots(3)}<h3 class="ok">✔ ${t.done}</h3><p>${SRV ? t.doneSrv : (ord.demo ? DT[LANG].doneDemo : t.doneS)}</p><p class="mut">${t.order} <b>${ord.id}</b></p>
       <div class="row">${SRV && ord.token ? `<a class="cta" style="flex:1" href="order.html?id=${ord.id}&t=${ord.token}">${t.track}</a>` : ""}<button class="sec" onclick="closeM()">${t.cancel}</button></div>`;
   }
 }
@@ -93,6 +106,12 @@ async function goPay() {
     return;
   }
   ord = { id: localNo() };
+  if (m.demo) {
+    ord.demo = true;
+    if (m.dm !== undefined) { extra = { kind: "manual", demo: true, label: DEMO_MANUAL[m.dm][0], label_ar: DEMO_MANUAL[m.dm][1] }; stage = "x"; }
+    else { extra = { label: t[DM.find(x => x[0] === m.key)[2]], label_ar: t[DM.find(x => x[0] === m.key)[2]] }; stage = "demo"; }
+    step(); return;
+  }
   if (SRV) {
     busy = true; step();
     try {
@@ -111,4 +130,4 @@ async function paid() {
   stage = "done"; step();
 }
 async function detect() { try { const r = await fetch(API + "/api/methods", { cache: "no-store" }); if (r.ok && (r.headers.get("content-type") || "").includes("json")) SRV = await r.json(); } catch {} }
-Promise.all([fetch("products.json?v=5").then(r => r.json()), detect()]).then(([p]) => { PRODUCTS = p; applyLang(); render(); });
+Promise.all([fetch("products.json?v=6").then(r => r.json()), detect()]).then(([p]) => { PRODUCTS = p; applyLang(); render(); });
