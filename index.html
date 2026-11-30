@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crypto Store</title><link rel="stylesheet" href="style.css?v=5"></head><body>
+<title>Crypto Store</title><link rel="stylesheet" href="style.css?v=5"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0e11"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Store"></head><body>
 <div class="guar" id="guar"></div>
 <header><div class="bar"><div class="logo">◆ <span id="sn"></span></div><button class="lang" id="lang" onclick="toggleLang()"></button></div></header>
 <section class="hero"><span class="pill" id="tag"></span><h1 id="heroT"></h1><p id="heroS"></p></section>
@@ -9,4 +9,4 @@
 <footer id="foot"></footer>
 <div id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
 <script src="config.js?v=5"></script><script src="i18n.js?v=6"></script><script src="app.js?v=6"></script>
-</body></html>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body></html>

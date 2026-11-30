@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Order</title><link rel="stylesheet" href="style.css?v=5"></head><body>
+<title>Order</title><link rel="stylesheet" href="style.css?v=5"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0e11"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Store"></head><body>
 <div class="guar" id="guar"></div>
 <header><div class="bar"><div class="logo">◆ <span id="sn"></span></div><button class="lang" onclick="toggleLang()" id="lang"></button></div></header>
 <main style="max-width:560px"><h2 id="h"></h2><div class="panel" id="box"></div><p><a href="index.html" id="home" style="color:var(--gold)"></a></p></main>
@@ -25,4 +25,4 @@ function render(){const t=T();$("#sn").textContent=C.STORE_NAME;$("#lang").textC
  const b=document.createElement("button");b.className="sec";b.style.marginTop="12px";b.textContent=t.oRefresh;b.onclick=load;box.append(b)}
 async function load(){try{const r=await fetch((C.API_BASE||"")+"/api/orders/"+encodeURIComponent(Q.get("id")||"")+"?t="+encodeURIComponent(Q.get("t")||""),{cache:"no-store"});if(!r.ok)throw 0;O=await r.json();ERR=false}catch{O=null;ERR=true}render()}
 applyLang();render();load();
-</script></body></html>
+</script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body></html>
