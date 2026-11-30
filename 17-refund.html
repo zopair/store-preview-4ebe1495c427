@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refund</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="guar" id="guar"></div>
+<header><div class="bar"><div class="logo">◆ <span id="sn"></span></div><button class="lang" onclick="toggleLang()" id="lang"></button></div></header>
+<main style="max-width:520px"><h2 id="h"></h2><p class="mut" id="p"></p>
+<label class="mut" id="l1"></label><input id="order">
+<label class="mut" id="l2"></label><input id="email" type="email">
+<label class="mut" id="l3"></label><input id="paid" type="number" step="0.01" min="0">
+<label class="mut" id="l4"></label><input id="wal" dir="ltr">
+<button class="cta" id="btn" onclick="send()"></button><p id="out" class="ok"></p><p><a href="index.html" id="home" style="color:var(--gold)"></a></p></main>
+<script src="config.js"></script><script src="i18n.js"></script>
+<script>
+const C=STORE_CONFIG,R=C.REFUND||{},$=s=>document.querySelector(s);
+function render(){const t=T();$("#sn").textContent=C.STORE_NAME;$("#lang").textContent=t.lang;
+ $("#guar").innerHTML=t.banner(100-R.DEDUCTION_PERCENT,R.WINDOW_DAYS);$("#h").textContent=t.refundT;
+ $("#p").textContent=R.ENABLED?t.refundP(100-R.DEDUCTION_PERCENT,R.WINDOW_DAYS,R.DEDUCTION_PERCENT):"";
+ $("#l1").textContent=t.rOrder;$("#l2").textContent=t.rEmail;$("#l3").textContent=t.rPaid;$("#l4").textContent=t.rWallet;
+ $("#btn").textContent=t.rBtn;$("#home").textContent=t.home;$("#out").textContent=""}
+function send(){const t=T(),o=$("#order").value.trim(),e=$("#email").value.trim(),p=parseFloat($("#paid").value),w=$("#wal").value.trim();
+ if(!R.ENABLED||!o||!/^\S+@\S+\.\S+$/.test(e)||!(p>0)||!w){$("#out").style.color="#ffd0a8";$("#out").textContent=t.rFill;return}
+ $("#out").style.color="";$("#out").textContent=t.rOk((p*(100-R.DEDUCTION_PERCENT)/100).toFixed(2))}
+applyLang();render();
+</script></body></html>

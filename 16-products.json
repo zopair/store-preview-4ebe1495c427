@@ -1,0 +1,18 @@
+[
+  {"id":"mizan-ar","icon":"📊","bg":"linear-gradient(135deg,#14532d,#1f7a4a)","price":100,
+   "name":"Mizan (Arabic edition)","name_ar":"ميزان (النسخة العربية)",
+   "desc":"Sales and profit analyzer for online merchants. Load a CSV/XLSX file and see profit after returns and costs.",
+   "desc_ar":"محلل مبيعات وأرباح للتجار أونلاين. حمّل ملف CSV/XLSX واعرف صافي الربح بعد المرتجعات والتكاليف."},
+  {"id":"mizan-en","icon":"📈","bg":"linear-gradient(135deg,#1e3a5f,#2f6fa8)","price":100,
+   "name":"Mizan (English edition)","name_ar":"ميزان (النسخة الإنجليزية)",
+   "desc":"English edition of the profit analyzer. Runs fully in your browser, your data stays on your device.",
+   "desc_ar":"النسخة الإنجليزية من محلل الأرباح. تعمل بالكامل داخل المتصفح وبياناتك تبقى على جهازك."},
+  {"id":"ledgers","icon":"📒","bg":"linear-gradient(135deg,#5b3a12,#a8701f)","price":100,
+   "name":"Separate Ledgers","name_ar":"دفاتر منفصلة",
+   "desc":"Finance app that keeps personal, business and savings ledgers apart.",
+   "desc_ar":"تطبيق مالي يفصل دفاتر الحساب الشخصي والتجاري والادخار."},
+  {"id":"shield","icon":"🛡️","bg":"linear-gradient(135deg,#3b1d5b,#7a3fb5)","price":100,
+   "name":"Digital Shield","name_ar":"الدرع الرقمي",
+   "desc":"Offline AES-256 encryptor for a single HTML file. It opens only with your key.",
+   "desc_ar":"أداة تشفير AES-256 تعمل بدون إنترنت لملف HTML واحد. لا يُفتح إلا بمفتاحك."}
+]
