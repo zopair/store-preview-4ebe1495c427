@@ -1,0 +1,92 @@
+{
+  "repository": "zopair/store-preview-4ebe1495c427",
+  "branch": "gumroad/store-cover-assets",
+  "asset_storage": "Cloudinary public URLs; binary files not copied into GitHub in this commit",
+  "dimensions": "1280x720",
+  "assets": [
+    {
+      "name": "Redact",
+      "slug": "redact",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797798925/zopair-gumroad-covers/store-redact.png",
+      "product_url": "https://zopair.gumroad.com/l/redact"
+    },
+    {
+      "name": "Dupe",
+      "slug": "dupe",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797798932/zopair-gumroad-covers/store-dupe.png",
+      "product_url": null
+    },
+    {
+      "name": "Vector",
+      "slug": "vector",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797798940/zopair-gumroad-covers/store-vector.png",
+      "product_url": null
+    },
+    {
+      "name": "Exit",
+      "slug": "exit",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797798947/zopair-gumroad-covers/store-exit.png",
+      "product_url": null
+    },
+    {
+      "name": "Actions",
+      "slug": "actions",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797798955/zopair-gumroad-covers/store-actions.png",
+      "product_url": null
+    },
+    {
+      "name": "Manifest",
+      "slug": "manifest",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797798962/zopair-gumroad-covers/store-manifest.png",
+      "product_url": null
+    },
+    {
+      "name": "Idle",
+      "slug": "idle",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797798969/zopair-gumroad-covers/store-idle.png",
+      "product_url": null
+    },
+    {
+      "name": "Match",
+      "slug": "match",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797798977/zopair-gumroad-covers/store-match.png",
+      "product_url": null
+    },
+    {
+      "name": "Drift",
+      "slug": "drift",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797798983/zopair-gumroad-covers/store-drift.png",
+      "product_url": null
+    },
+    {
+      "name": "Sprawl",
+      "slug": "sprawl",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797798990/zopair-gumroad-covers/store-sprawl.png",
+      "product_url": null
+    },
+    {
+      "name": "Digital Shield",
+      "slug": "shield",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797798998/zopair-gumroad-covers/store-shield.png",
+      "product_url": null
+    },
+    {
+      "name": "Separate Ledgers",
+      "slug": "ledgers",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797799005/zopair-gumroad-covers/store-ledgers.png",
+      "product_url": null
+    },
+    {
+      "name": "Mizan English",
+      "slug": "mizan-en",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797799011/zopair-gumroad-covers/store-mizan-en.png",
+      "product_url": null
+    },
+    {
+      "name": "Mizan Arabic",
+      "slug": "mizan-ar",
+      "url": "https://res.cloudinary.com/sopjrnpj/image/upload/v1797799019/zopair-gumroad-covers/store-mizan-ar.png",
+      "product_url": null
+    }
+  ]
+}
